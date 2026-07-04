@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#FFB7C3">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>拼豆库存管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #FFF6F8 0%, #FFEAF0 100%);
+            padding: 12px 12px 16px 12px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* 顶部头部 */
+        .header-wrap {
+            width: 100%;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 720px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #4A3540;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .header-title .emoji {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        #backHome {
+            position: absolute;
+            left: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 5px 12px;
+            background: #fff;
+            color: #A83252;
+            border: 1px solid #FFD1D8;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 2;
+            transition: 0.15s;
+        }
+        #backHome:active {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        #openSetting {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 5px 12px;
+            background: linear-gradient(135deg, #FF9AA2 0%, #FFB7C3 100%);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(255, 154, 162, 0.45);
+            z-index: 2;
+            transition: 0.15s;
+        }
+        #openSetting:active {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        /* 统计按钮栏 */
+        .stat-btn-wrap {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .stat-btn {
+            padding: 9px 6px;
+            border-radius: 16px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .stat-btn:active {
+            scale: 0.96;
+        }
+        .stat-btn .emoji {
+            font-size: 16px;
+            line-height: 1;
+        }
+        .stat-btn .count {
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        .stat-all {
+            background: #e6f4ff;
+            color: #165dff;
+        }
+        .stat-has {
+            background: #e6ffea;
+            color: #009c4b;
+        }
+        .stat-low {
+            background: #fff7e6;
+            color: #ff7d00;
+        }
+        .stat-danger {
+            background: #ffe8e8;
+            color: #f53f3f;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #FFD1D8;
+            border-radius: 25px;
+            font-size: 14px;
+            margin-bottom: 10px;
+            outline: none;
+            background: #fff;
+            color: #4A3540;
+            box-shadow: inset 0 2px 4px rgba(255, 154, 162, 0.08);
+        }
+        .search-box:focus {
+            border-color: #FF9AA2;
+            box-shadow: 0 0 0 3px rgba(255, 154, 162, 0.15);
+        }
+
+        /* 筛选标签栏 */
+        .filter-tag-wrap {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .filter-tag {
+            padding: 3px 10px;
+            background: #FFE4E8;
+            color: #A83252;
+            border-radius: 12px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .tag-close {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* 空状态提示 */
+        .empty-tip {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9D7C88;
+            font-size: 14px;
+        }
+
+        /* 弹窗遮罩 */
+        .mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 99;
+            display: none;
+        }
+        .setting-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #FFF6F8;
+            border-radius: 24px;
+            padding: 18px;
+            width: 88%;
+            max-width: 360px;
+            z-index: 100;
+            box-shadow: 0 10px 25px rgba(90, 60, 70, 0.15);
+            border: 1px solid #FFD1D8;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .setting-panel h3 {
+            text-align: center;
+            margin-bottom: 14px;
+            font-size: 17px;
+            color: #4A3540;
+            font-weight: 700;
+        }
+        .setting-group {
+            margin-bottom: 14px;
+        }
+        .setting-group h4 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #6B4F5A;
+            font-weight: 600;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .btn-group button {
+            padding: 6px 12px;
+            font-size: 12.5px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #F48FB1 0%, #FFB6C1 100%);
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(244, 143, 177, 0.35);
+            transition: 0.15s;
+        }
+        .btn-group button:active {
+            scale: 0.96;
+        }
+        .btn-group button.reset {
+            background: linear-gradient(135deg, #FF709C 0%, #FF9A9E 100%);
+        }
+        .func-btn {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+            border: none;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+        .func-btn:active {
+            scale: 0.97;
+        }
+        .btn-green {
+            background: #b7e8cc;
+            color: #1b703c;
+        }
+        .btn-orange {
+            background: #ffe2c8;
+            color: #924b09;
+        }
+        .btn-red {
+            background: #ffd6d9;
+            color: #a0242c;
+        }
+        .close-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 7px;
+            border: none;
+            background: #FFE4E8;
+            color: #6B4F5A;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+        .close-btn:active {
+            scale: 0.96;
+        }
+
+        /* 色系标题（可折叠） */
+        .category-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 18px 0 10px;
+            padding: 6px 12px;
+            text-align: center;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            color: #4A3540;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .category-title .arrow {
+            transition: 0.2s;
+        }
+        .category-wrap.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+        .category-grid-wrap {
+            transition: 0.2s;
+            overflow: hidden;
+        }
+        .category-wrap.collapsed .category-grid-wrap {
+            height: 0;
+        }
+
+        /* 4列网格 */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        /* 可爱卡片样式 */
+        .color-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 10px 8px;
+            box-shadow: 0 4px 10px rgba(90, 60, 70, 0.08);
+            border: 1px solid #FFE1E6;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s ease;
+            position: relative;
+        }
+        /* 低库存高亮边框 */
+        .color-card.warn-card {
+            border: 2px solid #FF709C;
+            animation: softShake 2s infinite ease-in-out;
+        }
+        @keyframes softShake {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-1px); }
+        }
+        .color-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(90, 60, 70, 0.12);
+        }
+
+        /* 色块 */
+        .color-block {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 2px solid #FFD1D8;
+            flex-shrink: 0;
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .color-info {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .color-name {
+            font-weight: 800;
+            font-size: 13px;
+            color: #4A3540;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+        /* 搜索高亮文字 */
+        .color-name .highlight {
+            background: #FFE4E8;
+            color: #A83252;
+            border-radius: 4px;
+            padding: 0 2px;
+        }
+
+        .stock-number {
+            font-size: 10px;
+            color: #9D7C88;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            background: #FFF9FA;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+        .stock-number.warn {
+            color: #FF709C;
+            background: #FFE4E8;
+        }
+
+        /* 展开操作区 */
+        .stock-operate {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #FFD1D8;
+            width: 100%;
+            display: none;
+        }
+        .color-card.open .stock-operate {
+            display: block;
+        }
+        .stock-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 4px;
+        }
+        .stock-num {
+            width: 46px;
+            text-align: center;
+            padding: 3px 2px;
+            border: 1px solid #FFD1D8;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4A3540;
+            background: #FFF9FA;
+        }
+        .stock-num.warn {
+            background-color: #FFE4E8;
+            border-color: #FF9AA2;
+            color: #A83252;
+        }
+        button.oper {
+            width: 34px;
+            height: 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 12px;
+            text-align: center;
+            padding: 0 2px;
+            flex-shrink: 0;
+            color: #fff;
+            transition: 0.12s;
+        }
+        button.oper:active {
+            scale: 0.92;
+        }
+        .add-btn {
+            background: linear-gradient(135deg, #69D49D 0%, #85E8B5 100%);
+        }
+        .sub-btn {
+            background: linear-gradient(135deg, #FF748C 0%, #FF9A9E 100%);
+        }
+        .sub-btn:disabled {
+            background: #D8D8D8;
+            cursor: not-allowed;
+            opacity: 0.65;
+            scale: 1;
+        }
+
+        /* Toast轻提示 */
+        .toast {
+            position: fixed;
+            left: 50%;
+            top: 40%;
+            transform: translateX(-50%);
+            background: rgba(74, 53, 64, 0.9);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            z-index: 9999;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-wrap">
+        <div class="header-inner">
+            <button id="backHome">返回首页</button>
+            <div class="header-title">
+                <span class="emoji">🧁</span>
+                拼豆库存管理
+            </div>
+            <button id="openSetting">设置</button>
+        </div>
+    </div>
+
+    <!-- 四个统计筛选按钮 -->
+    <div class="stat-btn-wrap">
+        <button class="stat-btn stat-all" id="statAll">
+            <span class="emoji">🧁</span>
+            总库存
+            <span class="count" id="countAll">221</span>
+        </button>
+        <button class="stat-btn stat-has" id="statHas">
+            <span class="emoji">✅</span>
+            有库存
+            <span class="count" id="countHas">0</span>
+        </button>
+        <button class="stat-btn stat-low" id="statLow">
+            <span class="emoji">⚠️</span>
+            库存不足
+            <span class="count" id="countLow">0</span>
+        </button>
+        <button class="stat-btn stat-danger" id="statDanger">
+            <span class="emoji">🚨</span>
+            严重不足
+            <span class="count" id="countDanger">0</span>
+        </button>
+    </div>
+
+    <input class="search-box" id="searchInput" placeholder="🔍 输入色号查找，例如 A1、M10">
+    <div class="filter-tag-wrap" id="filterTagWrap"></div>
+
+    <div class="mask" id="mask">
+        <div class="setting-panel">
+            <h3>设置与工具</h3>
+            <div class="setting-group">
+                <h4>库存排序</h4>
+                <div class="btn-group">
+                    <button id="sortAsc">库存升序</button>
+                    <button id="sortDesc">库存降序</button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <h4>色系筛选</h4>
+                <div class="btn-group">
+                    <button data-cat="A">A色系</button>
+                    <button data-cat="B">B色系</button>
+                    <button data-cat="C">C色系</button>
+                    <button data-cat="D">D色系</button>
+                    <button data-cat="E">E色系</button>
+                    <button data-cat="F">F色系</button>
+                    <button data-cat="G">G色系</button>
+                    <button data-cat="H">H色系</button>
+                    <button data-cat="M">M色系</button>
+                    <button class="reset" id="resetAllFilter">恢复全部</button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <h4>补货预警阈值</h4>
+                <div class="btn-group">
+                    <button class="warn-val" data-val="100">100颗</button>
+                    <button class="warn-val" data-val="200">200颗</button>
+                    <button class="warn-val" data-val="500">500颗</button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <h4>批量操作工具</h4>
+                <button class="func-btn btn-green" id="batchAddAll">全部色系+1000批量补货</button>
+                <button class="func-btn btn-orange" id="exportData">导出库存备份</button>
+                <button class="func-btn btn-orange" id="importData">导入备份文件</button>
+                <input type="file" id="fileInput" accept=".json" style="display:none;">
+                <button class="func-btn btn-red" id="resetAllStock">一键重置全部库存</button>
+            </div>
+            <button class="close-btn" id="closeSetting">关闭</button>
+        </div>
+    </div>
+
+    <div id="container"></div>
+    <div class="toast" id="toast"></div>
+
+<script>
+        const colorData = [
+            {cat:"A", list:[
+                {id:"A1", hex:"faf5cd", rgb:"250,245,205"},
+                {id:"A2", hex:"fcfed6", rgb:"252,254,214"},
+                {id:"A3", hex:"fcff92", rgb:"252,255,146"},
+                {id:"A4", hex:"f7ec5c", rgb:"247,236,92"},
+                {id:"A5", hex:"f0d83a", rgb:"240,216,58"},
+                {id:"A6", hex:"fda951", rgb:"253,169,81"},
+                {id:"A7", hex:"fa8c4f", rgb:"250,140,79"},
+                {id:"A8", hex:"fbda4d", rgb:"251,218,77"},
+                {id:"A9", hex:"f79d5f", rgb:"247,157,95"},
+                {id:"A10", hex:"f47e38", rgb:"244,126,56"},
+                {id:"A11", hex:"fedb99", rgb:"254,219,153"},
+                {id:"A12", hex:"fda276", rgb:"253,162,118"},
+                {id:"A13", hex:"fec667", rgb:"254,198,103"},
+                {id:"A14", hex:"f75842", rgb:"247,88,66"},
+                {id:"A15", hex:"fbf65e", rgb:"251,246,94"},
+                {id:"A16", hex:"feff97", rgb:"254,255,151"},
+                {id:"A17", hex:"fde173", rgb:"253,225,115"},
+                {id:"A18", hex:"fcbf80", rgb:"252,191,128"},
+                {id:"A19", hex:"fd7e77", rgb:"253,126,119"},
+                {id:"A20", hex:"f9d66e", rgb:"249,214,110"},
+                {id:"A21", hex:"fae393", rgb:"250,227,147"},
+                {id:"A22", hex:"edf878", rgb:"237,248,120"},
+                {id:"A23", hex:"e4c8ba", rgb:"228,200,186"},
+                {id:"A24", hex:"f3f6a9", rgb:"243,246,169"},
+                {id:"A25", hex:"ffd785", rgb:"255,215,133"},
+                {id:"A26", hex:"ffc734", rgb:"255,199,52"}
+            ]},
+            {cat:"B", list:[
+                {id:"B1", hex:"dff13b", rgb:"223,241,59"},
+                {id:"B2", hex:"64f343", rgb:"100,243,67"},
+                {id:"B3", hex:"a1f586", rgb:"161,245,134"},
+                {id:"B4", hex:"5fdf34", rgb:"95,223,52"},
+                {id:"B5", hex:"39e158", rgb:"57,225,88"},
+                {id:"B6", hex:"64e0a4", rgb:"100,224,164"},
+                {id:"B7", hex:"3eae7c", rgb:"62,174,124"},
+                {id:"B8", hex:"1d9b54", rgb:"29,155,84"},
+                {id:"B9", hex:"2a5037", rgb:"42,80,55"},
+                {id:"B10", hex:"9ad1ba", rgb:"154,209,186"},
+                {id:"B11", hex:"627032", rgb:"98,112,50"},
+                {id:"B12", hex:"1a6e3d", rgb:"26,110,61"},
+                {id:"B13", hex:"c8e87d", rgb:"200,232,125"},
+                {id:"B14", hex:"abe84f", rgb:"171,232,79"},
+                {id:"B15", hex:"305335", rgb:"48,83,53"},
+                {id:"B16", hex:"c0ed9c", rgb:"192,237,156"},
+                {id:"B17", hex:"9eb33e", rgb:"158,179,62"},
+                {id:"B18", hex:"e6ed4f", rgb:"230,237,79"},
+                {id:"B19", hex:"26b78f", rgb:"38,183,142"},
+                {id:"B20", hex:"cbeccf", rgb:"203,236,207"},
+                {id:"B21", hex:"18616a", rgb:"24,97,106"},
+                {id:"B22", hex:"0a4241", rgb:"10,66,65"},
+                {id:"B23", hex:"343b1a", rgb:"52,59,26"},
+                {id:"B24", hex:"e8faa6", rgb:"232,250,166"},
+                {id:"B25", hex:"4e846d", rgb:"78,132,109"},
+                {id:"B26", hex:"907c35", rgb:"144,124,53"},
+                {id:"B27", hex:"d0e0af", rgb:"208,224,175"},
+                {id:"B28", hex:"9ee5bb", rgb:"158,229,187"},
+                {id:"B29", hex:"c6df5f", rgb:"198,223,95"},
+                {id:"B30", hex:"e3fbb1", rgb:"227,251,177"},
+                {id:"B31", hex:"b4e691", rgb:"180,230,145"},
+                {id:"B32", hex:"92ad60", rgb:"146,173,96"}
+            ]},
+            {cat:"C", list:[
+                {id:"C1", hex:"f0fee4", rgb:"240,254,228"},
+                {id:"C2", hex:"abf8ef", rgb:"171,248,234"},
+                {id:"C3", hex:"a2e0f7", rgb:"162,224,247"},
+                {id:"C4", hex:"44cdfb", rgb:"68,205,251"},
+                {id:"C5", hex:"06aadf", rgb:"6,170,223"},
+                {id:"C6", hex:"54a7e9", rgb:"84,167,233"},
+                {id:"C7", hex:"3977ca", rgb:"57,119,202"},
+                {id:"C8", hex:"0f52bd", rgb:"15,82,189"},
+                {id:"C9", hex:"3349c3", rgb:"51,73,195"},
+                {id:"C10", hex:"3cbce3", rgb:"60,188,227"},
+                {id:"C11", hex:"2aded3", rgb:"42,222,211"},
+                {id:"C12", hex:"1e334e", rgb:"30,51,78"},
+                {id:"C13", hex:"cde7fe", rgb:"205,231,254"},
+                {id:"C14", hex:"d5fcf7", rgb:"213,252,247"},
+                {id:"C15", hex:"21c5c4", rgb:"33,197,196"},
+                {id:"C16", hex:"1858a2", rgb:"24,88,162"},
+                {id:"C17", hex:"02d1f3", rgb:"2,209,243"},
+                {id:"C18", hex:"213244", rgb:"33,50,68"},
+                {id:"C19", hex:"1886d9", rgb:"24,134,217"},
+                {id:"C20", hex:"1a70a9", rgb:"26,112,169"},
+                {id:"C21", hex:"bcddfc", rgb:"188,221,252"},
+                {id:"C22", hex:"6bb1bb", rgb:"107,177,187"},
+                {id:"C23", hex:"c8e2fd", rgb:"200,226,253"},
+                {id:"C24", hex:"7ec5f9", rgb:"126,197,249"},
+                {id:"C25", hex:"a9e8e0", rgb:"169,232,224"},
+                {id:"C26", hex:"42adcf", rgb:"66,173,207"},
+                {id:"C27", hex:"d0def9", rgb:"208,222,249"},
+                {id:"C28", hex:"bdcee8", rgb:"189,206,232"},
+                {id:"C29", hex:"364a89", rgb:"54,74,137"}
+            ]},
+            {cat:"D", list:[
+                {id:"D1", hex:"acb7ef", rgb:"172,183,239"},
+                {id:"D2", hex:"868dd3", rgb:"134,141,211"},
+                {id:"D3", hex:"3554af", rgb:"53,84,175"},
+                {id:"D4", hex:"162d7b", rgb:"22,45,123"},
+                {id:"D5", hex:"b34ec6", rgb:"179,78,198"},
+                {id:"D6", hex:"b37bdc", rgb:"179,123,220"},
+                {id:"D7", hex:"8758a9", rgb:"135,88,169"},
+                {id:"D8", hex:"e3d2fe", rgb:"227,210,254"},
+                {id:"D9", hex:"d5b9f4", rgb:"213,185,244"},
+                {id:"D10", hex:"301a49", rgb:"48,26,73"},
+                {id:"D11", hex:"beb9e2", rgb:"190,185,226"},
+                {id:"D12", hex:"dc99ce", rgb:"220,153,206"},
+                {id:"D13", hex:"b5038d", rgb:"181,3,141"},
+                {id:"D14", hex:"862993", rgb:"134,41,147"},
+                {id:"D15", hex:"2f1f8c", rgb:"47,31,140"},
+                {id:"D16", hex:"e2e4f0", rgb:"226,228,240"},
+                {id:"D17", hex:"c7d3f9", rgb:"199,211,249"},
+                {id:"D18", hex:"9a64b8", rgb:"154,100,184"},
+                {id:"D19", hex:"d8c2d9", rgb:"216,194,217"},
+                {id:"D20", hex:"9a35ad", rgb:"154,53,173"},
+                {id:"D21", hex:"940595", rgb:"148,5,149"},
+                {id:"D22", hex:"38389a", rgb:"56,56,154"},
+                {id:"D23", hex:"eadbf8", rgb:"234,219,248"},
+                {id:"D24", hex:"768ae1", rgb:"118,138,225"},
+                {id:"D25", hex:"4950c2", rgb:"73,80,194"},
+                {id:"D26", hex:"d6c6eb", rgb:"214,198,235"}
+            ]},
+            {cat:"E", list:[
+                {id:"E2", hex:"fcc1dd", rgb:"252,193,221"},
+                {id:"E3", hex:"f6bde8", rgb:"246,189,232"},
+                {id:"E4", hex:"e8649e", rgb:"232,100,158"},
+                {id:"E5", hex:"f0569f", rgb:"240,86,159"},
+                {id:"E6", hex:"eb4172", rgb:"235,65,114"},
+                {id:"E7", hex:"c53674", rgb:"197,54,116"},
+                {id:"E8", hex:"fddbe9", rgb:"253,219,233"},
+                {id:"E9", hex:"e376c7", rgb:"227,118,199"},
+                {id:"E10", hex:"d13b95", rgb:"209,59,149"},
+                {id:"E11", hex:"f7dad4", rgb:"247,218,212"},
+                {id:"E12", hex:"f693bf", rgb:"246,147,191"},
+                {id:"E13", hex:"b5026a", rgb:"181,2,106"},
+                {id:"E14", hex:"fad4bf", rgb:"250,212,191"},
+                {id:"E15", hex:"f5c9ca", rgb:"245,201,202"},
+                {id:"E16", hex:"fbf4ec", rgb:"251,244,236"},
+                {id:"E17", hex:"f7e3ec", rgb:"247,227,236"},
+                {id:"E18", hex:"f9c8db", rgb:"249,200,219"},
+                {id:"E19", hex:"f6bbd1", rgb:"246,187,209"},
+                {id:"E20", hex:"d7c6ce", rgb:"215,198,206"},
+                {id:"E21", hex:"c09da4", rgb:"192,157,164"},
+                {id:"E22", hex:"b38c9f", rgb:"179,140,159"},
+                {id:"E23", hex:"937d8a", rgb:"147,125,138"},
+                {id:"E24", hex:"debee5", rgb:"222,190,229"}
+            ]},
+            {cat:"F", list:[
+                {id:"F1", hex:"fe9381", rgb:"254,147,129"},
+                {id:"F2", hex:"f63d4b", rgb:"246,61,75"},
+                {id:"F3", hex:"ee4e3e", rgb:"238,78,62"},
+                {id:"F4", hex:"fb2a40", rgb:"251,42,64"},
+                {id:"F5", hex:"e10328", rgb:"225,3,40"},
+                {id:"F6", hex:"913635", rgb:"145,54,53"},
+                {id:"F7", hex:"911932", rgb:"145,25,50"},
+                {id:"F8", hex:"bb0126", rgb:"187,1,38"},
+                {id:"F9", hex:"e0677a", rgb:"224,103,122"},
+                {id:"F10", hex:"874628", rgb:"135,70,40"},
+                {id:"F11", hex:"592323", rgb:"89,35,35"},
+                {id:"F12", hex:"f3536b", rgb:"243,83,107"},
+                {id:"F13", hex:"f45c45", rgb:"244,92,69"},
+                {id:"F14", hex:"fcadb2", rgb:"252,173,178"},
+                {id:"F15", hex:"d50527", rgb:"213,5,39"},
+                {id:"F16", hex:"f8c0a9", rgb:"248,192,169"},
+                {id:"F17", hex:"e89b7d", rgb:"232,155,125"},
+                {id:"F18", hex:"d07f4a", rgb:"208,127,74"},
+                {id:"F19", hex:"be454a", rgb:"190,69,74"},
+                {id:"F20", hex:"c69495", rgb:"198,148,149"},
+                {id:"F21", hex:"f2b8c6", rgb:"242,184,198"},
+                {id:"F22", hex:"f7c3d0", rgb:"247,195,208"},
+                {id:"F23", hex:"ed806c", rgb:"237,128,108"},
+                {id:"F24", hex:"e09daf", rgb:"224,157,175"},
+                {id:"F25", hex:"e84854", rgb:"232,72,84"}
+            ]},
+            {cat:"G", list:[
+                {id:"G1", hex:"ffe4d3", rgb:"255,228,211"},
+                {id:"G2", hex:"fcc6ac", rgb:"252,198,172"},
+                {id:"G3", hex:"f1c4a5", rgb:"241,196,165"},
+                {id:"G4", hex:"dcb387", rgb:"220,179,135"},
+                {id:"G5", hex:"e7b34e", rgb:"231,179,78"},
+                {id:"G6", hex:"e3a014", rgb:"227,160,20"},
+                {id:"G7", hex:"985c3a", rgb:"152,92,58"},
+                {id:"G8", hex:"713d2f", rgb:"113,61,47"},
+                {id:"G9", hex:"e4b685", rgb:"228,182,133"},
+                {id:"G10", hex:"da8c42", rgb:"218,140,66"},
+                {id:"G11", hex:"dac898", rgb:"218,200,152"},
+                {id:"G12", hex:"fec993", rgb:"254,201,147"},
+                {id:"G13", hex:"b2714b", rgb:"178,113,75"},
+                {id:"G14", hex:"8b684c", rgb:"139,104,76"},
+                {id:"G15", hex:"f6f8e3", rgb:"246,248,227"},
+                {id:"G16", hex:"f2d8c1", rgb:"242,218,193"},
+                {id:"G17", hex:"77544e", rgb:"119,84,78"},
+                {id:"G18", hex:"ffe3d5", rgb:"255,227,213"},
+                {id:"G19", hex:"dd7d41", rgb:"221,125,65"},
+                {id:"G20", hex:"a5452f", rgb:"165,69,47"},
+                {id:"G21", hex:"b38561", rgb:"179,133,97"}
+            ]},
+            {cat:"H", list:[
+                {id:"H1", hex:"ffffff", rgb:"255,255,255"},
+                {id:"H2", hex:"fbfbfb", rgb:"251,251,251"},
+                {id:"H3", hex:"b4b4b4", rgb:"180,180,180"},
+                {id:"H4", hex:"878787", rgb:"135,135,135"},
+                {id:"H5", hex:"464648", rgb:"70,70,72"},
+                {id:"H6", hex:"2c2c2c", rgb:"44,44,44"},
+                {id:"H7", hex:"010101", rgb:"1,1,1"},
+                {id:"H8", hex:"e7d6dc", rgb:"231,214,220"},
+                {id:"H9", hex:"efedee", rgb:"239,237,238"},
+                {id:"H10", hex:"ebebeb", rgb:"235,235,235"},
+                {id:"H11", hex:"cdcdcd", rgb:"205,205,205"},
+                {id:"H12", hex:"fdf6ee", rgb:"253,246,238"},
+                {id:"H13", hex:"f4efd1", rgb:"244,239,209"},
+                {id:"H14", hex:"ced7d4", rgb:"206,215,212"},
+                {id:"H15", hex:"9aa6a6", rgb:"154,166,166"},
+                {id:"H16", hex:"1b1213", rgb:"27,18,19"},
+                {id:"H17", hex:"f0eeef", rgb:"240,238,239"},
+                {id:"H18", hex:"fcfff6", rgb:"252,255,246"},
+                {id:"H19", hex:"f2eee5", rgb:"242,238,229"},
+                {id:"H20", hex:"96a09f", rgb:"150,160,159"},
+                {id:"H21", hex:"f8fbe6", rgb:"248,251,230"},
+                {id:"H22", hex:"cacad2", rgb:"202,202,210"},
+                {id:"H23", hex:"9b9c94", rgb:"155,156,148"}
+            ]},
+            {cat:"M", list:[
+                {id:"M1", hex:"bbc6b6", rgb:"187,198,182"},
+                {id:"M2", hex:"909994", rgb:"144,153,148"},
+                {id:"M3", hex:"697e81", rgb:"105,126,129"},
+                {id:"M4", hex:"e0d4bc", rgb:"224,212,188"},
+                {id:"M5", hex:"d1ccaf", rgb:"209,204,175"},
+                {id:"M6", hex:"b0aa86", rgb:"176,170,134"},
+                {id:"M7", hex:"b0a796", rgb:"176,167,150"},
+                {id:"M8", hex:"ae8082", rgb:"174,128,130"},
+                {id:"M9", hex:"a68862", rgb:"166,136,98"},
+                {id:"M10", hex:"c4b3bb", rgb:"196,179,187"},
+                {id:"M11", hex:"9d7693", rgb:"157,118,147"},
+                {id:"M12", hex:"644b51", rgb:"100,75,81"},
+                {id:"M13", hex:"c79266", rgb:"199,146,102"},
+                {id:"M14", hex:"c27563", rgb:"194,117,99"},
+                {id:"M15", hex:"747d7a", rgb:"116,125,122"}
+            ]}
+        ];
+
+        const STOCK_KEY = "bean_stock_data";
+        const DEFAULT_STOCK = 1000;
+        const TOTAL_COLOR_COUNT = 221;
+
+        let WARN_LIMIT = 200;
+        let sortMode = "origin";
+        let filterCat = "";
+        let searchText = "";
+        let statFilterType = "all";
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.innerText = msg;
+            toast.style.display = "block";
+            setTimeout(() => toast.style.display = "none", 1500);
+        }
+
+        function getAllColorIds() {
+            let ids = [];
+            colorData.forEach(cat => cat.list.forEach(item => ids.push(item.id)));
+            return ids;
+        }
+
+        function updateStats(stock) {
+            const allIds = getAllColorIds();
+            const total = TOTAL_COLOR_COUNT;
+            let has = 0, low = 0, danger = 0;
+            allIds.forEach(id => {
+                const num = stock[id] ?? DEFAULT_STOCK;
+                if (num > 0) has++;
+                if (num > WARN_LIMIT && num < 500) low++;
+                if (num <= WARN_LIMIT) danger++;
+            });
+            document.getElementById("countAll").textContent = total;
+            document.getElementById("countHas").textContent = has;
+            document.getElementById("countLow").textContent = low;
+            document.getElementById("countDanger").textContent = danger;
+        }
+
+        function loadStock() {
+            const oldData = localStorage.getItem(STOCK_KEY);
+            let stock = {};
+            const allIds = getAllColorIds();
+            allIds.forEach(id => stock[id] = DEFAULT_STOCK);
+            if(oldData){
+                try{
+                    const oldStock = JSON.parse(oldData);
+                    allIds.forEach(id=>{
+                        if(oldStock[id] !== undefined) stock[id] = oldStock[id];
+                    })
+                }catch(e){}
+            }
+            saveStock(stock);
+            return stock;
+        }
+
+        function saveStock(stock) {
+            localStorage.setItem(STOCK_KEY, JSON.stringify(stock));
+        }
+
+        function getAllItemList(stock) {
+            let arr = [];
+            colorData.forEach(cat => {
+                if (filterCat && cat.cat !== filterCat) return;
+                cat.list.forEach(item => {
+                    if (searchText && !item.id.toLowerCase().includes(searchText.toLowerCase())) return;
+                    let num = stock[item.id] ?? DEFAULT_STOCK;
+                    if (statFilterType === "all") arr.push({...item, stockNum: num, category: cat.cat});
+                    if (statFilterType === "has" && num > 0) arr.push({...item, stockNum: num, category: cat.cat});
+                    if (statFilterType === "low" && num > WARN_LIMIT && num < 500) arr.push({...item, stockNum: num, category: cat.cat});
+                    if (statFilterType === "danger" && num <= WARN_LIMIT) arr.push({...item, stockNum: num, category: cat.cat});
+                });
+            });
+            return arr;
+        }
+
+        function createCard(item, stockVal) {
+            const card = document.createElement("div");
+            const isWarn = stockVal <= WARN_LIMIT;
+            card.className = "color-card" + (isWarn ? " warn-card" : "");
+            let displayId = item.id;
+            if (searchText) {
+                const reg = new RegExp(`(${searchText})`, "gi");
+                displayId = item.id.replace(reg, `<span class="highlight">$1</span>`);
+            }
+            card.innerHTML = `
+                <div class="color-block" style="background:#${item.hex}"></div>
+                <div class="color-info">
+                    <div class="color-name">${displayId}</div>
+                    <div class="stock-number ${isWarn ? "warn" : ""}">${stockVal}</div>
+                </div>
+                <div class="stock-operate">
+                    <div class="stock-area">
+                        <div class="btn-row">
+                            <button class="sub-btn oper" data-num="100">-100</button>
+                            <button class="sub-btn oper" data-num="500">-500</button>
+                            <button class="sub-btn oper" data-num="1000">-1000</button>
+                        </div>
+                        <input class="stock-num ${isWarn ? "warn" : ""}" data-id="${item.id}" value="${stockVal}" min="0" max="99999">
+                        <div class="btn-row">
+                            <button class="add-btn oper" data-num="100">+100</button>
+                            <button class="add-btn oper" data-num="500">+500</button>
+                            <button class="add-btn oper" data-num="1000">+1000</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            card.onclick = (e) => {
+                if (["BUTTON", "INPUT"].includes(e.target.tagName)) return;
+                card.classList.toggle("open");
+            };
+            const btns = card.querySelectorAll(".oper");
+            const stockInput = card.querySelector(".stock-num");
+            btns.forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const num = Number(btn.dataset.num);
+                    const isAdd = btn.classList.contains("add-btn");
+                    const stockData = loadStock();
+                    let newVal = stockData[item.id];
+                    if (isAdd) newVal += num;
+                    else {
+                        newVal -= num;
+                        if (newVal < 0) return showToast("库存不能小于0");
+                    }
+                    stockData[item.id] = newVal;
+                    saveStock(stockData);
+                    updateStats(stockData);
+                    render();
+                    showToast("库存修改成功");
+                };
+            });
+            stockInput.onchange = (e) => {
+                e.stopPropagation();
+                let val = Number(e.target.value);
+                if (isNaN(val) || val < 0) val = 0;
+                if (val > 99999) val = 99999;
+                const stockData = loadStock();
+                stockData[item.id] = val;
+                saveStock(stockData);
+                updateStats(stockData);
+                render();
+                showToast("库存已更新");
+            };
+            return card;
+        }
+
+        function render() {
+            const container = document.getElementById("container");
+            const stock = loadStock();
+            container.innerHTML = "";
+            updateStats(stock);
+            const allItems = getAllItemList(stock);
+            const tagWrap = document.getElementById("filterTagWrap");
+            tagWrap.innerHTML = "";
+            if (filterCat) {
+                const tag = document.createElement("div");
+                tag.className = "filter-tag";
+                tag.innerHTML = `当前筛选：${filterCat}色系 <span class="tag-close">×</span>`;
+                tag.querySelector(".tag-close").onclick = () => {
+                    filterCat = "";
+                    render();
+                };
+                tagWrap.appendChild(tag);
+            }
+            if (sortMode === "origin") {
+                let hasGlobalMatch = false;
+                colorData.forEach(category => {
+                    if (filterCat && category.cat !== filterCat) return;
+                    const categoryItems = allItems.filter(i => i.category === category.cat);
+                    if (categoryItems.length === 0) return;
+                    hasGlobalMatch = true;
+                    const catWrap = document.createElement("div");
+                    catWrap.className = "category-wrap";
+                    const catTitle = document.createElement("h2");
+                    catTitle.className = "category-title";
+                    catTitle.innerText = category.cat + " 色系";
+                    const arrow = document.createElement("span");
+                    arrow.className = "arrow";
+                    arrow.innerText = "▼";
+                    catTitle.appendChild(arrow);
+                    const gridWrap = document.createElement("div");
+                    gridWrap.className = "category-grid-wrap";
+                    const grid = document.createElement("div");
+                    grid.className = "color-grid";
+                    categoryItems.forEach(item => grid.appendChild(createCard(item, item.stockNum)));
+                    gridWrap.appendChild(grid);
+                    catWrap.appendChild(catTitle);
+                    catWrap.appendChild(gridWrap);
+                    container.appendChild(catWrap);
+                    catTitle.onclick = () => catWrap.classList.toggle("collapsed");
+                });
+                if (!hasGlobalMatch) container.innerHTML = `<div class="empty-tip">当前条件下没有找到拼豆～</div>`;
+            } else {
+                if (sortMode === "asc") allItems.sort((a, b) => a.stockNum - b.stockNum);
+                if (sortMode === "desc") allItems.sort((a, b) => b.stockNum - a.stockNum);
+                if (allItems.length === 0) {
+                    container.innerHTML = `<div class="empty-tip">当前条件下没有找到拼豆～</div>`;
+                    return;
+                }
+                const grid = document.createElement("div");
+                grid.className = "color-grid";
+                allItems.forEach(item => grid.appendChild(createCard(item, item.stockNum)));
+                container.appendChild(grid);
+            }
+        }
+
+        function initEvent() {
+            const backHomeBtn = document.getElementById("backHome");
+            backHomeBtn.onclick = () => {
+                filterCat = "";
+                searchText = "";
+                sortMode = "origin";
+                statFilterType = "all";
+                document.getElementById("searchInput").value = "";
+                document.getElementById("mask").style.display = "none";
+                render();
+                showToast("已返回首页");
+            };
+            document.getElementById("statAll").onclick = () => {
+                statFilterType = "all";
+                render();
+                showToast("总库存：显示全部221个色号");
+            };
+            document.getElementById("statHas").onclick = () => {
+                statFilterType = "has";
+                render();
+                showToast("有库存：只显示数量大于0");
+            };
+            document.getElementById("statLow").onclick = () => {
+                statFilterType = "low";
+                render();
+                showToast("库存不足："+(WARN_LIMIT+1)+"～499");
+            };
+            document.getElementById("statDanger").onclick = () => {
+                statFilterType = "danger";
+                render();
+                showToast("严重不足：≤"+WARN_LIMIT);
+            };
+            const mask = document.getElementById("mask");
+            const openSetBtn = document.getElementById("openSetting");
+            const closeSetBtn = document.getElementById("closeSetting");
+            openSetBtn.onclick = () => mask.style.display = "block";
+            closeSetBtn.onclick = () => mask.style.display = "none";
+            mask.onclick = (e) => { if (e.target === mask) mask.style.display = "none"; };
+            document.getElementById("sortAsc").onclick = () => {
+                sortMode = "asc";
+                render();
+                mask.style.display = "none";
+                showToast("已按库存升序排列");
+            };
+            document.getElementById("sortDesc").onclick = () => {
+                sortMode = "desc";
+                render();
+                mask.style.display = "none";
+                showToast("已按库存降序排列");
+            };
+            document.querySelectorAll("[data-cat]").forEach(btn => {
+                btn.onclick = () => {
+                    filterCat = btn.dataset.cat;
+                    render();
+                    mask.style.display = "none";
+                };
+            });
+            document.getElementById("resetAllFilter").onclick = () => {
+                filterCat = "";
+                render();
+                mask.style.display = "none";
+                showToast("已清除筛选");
+            };
+            document.querySelectorAll(".warn-val").forEach(btn => {
+                btn.onclick = () => {
+                    WARN_LIMIT = Number(btn.dataset.val);
+                    render();
+                    mask.style.display = "none";
+                    showToast(`补货预警阈值设置为${WARN_LIMIT}颗`);
+                };
+            });
+            document.getElementById("batchAddAll").onclick = () => {
+                const stock = loadStock();
+                const allIds = getAllColorIds();
+                allIds.forEach(id => stock[id] += 1000);
+                saveStock(stock);
+                updateStats(stock);
+                render();
+                mask.style.display = "none";
+                showToast("全部拼豆批量+1000完成");
+            };
+            document.getElementById("exportData").onclick = () => {
+                const stock = loadStock();
+                const blob = new Blob([JSON.stringify(stock, null, 2)], {type:"application/json"});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "拼豆库存备份.json";
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("备份文件已下载");
+            };
+            const fileInput = document.getElementById("fileInput");
+            document.getElementById("importData").onclick = () => fileInput.click();
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        saveStock(data);
+                        updateStats(data);
+                        render();
+                        mask.style.display = "none";
+                        showToast("备份导入成功");
+                    } catch (err) {
+                        showToast("文件格式错误，导入失败");
+                    }
+                };
+                reader.readAsText(file);
+            };
+            document.getElementById("resetAllStock").onclick = () => {
+                if (confirm("确定要把所有拼豆库存重置为1000吗？此操作不可撤销！")) {
+                    const stock = {};
+                    getAllColorIds().forEach(id => stock[id] = DEFAULT_STOCK);
+                    saveStock(stock);
+                    updateStats(stock);
+                    render();
+                    mask.style.display = "none";
+                    showToast("全部库存已重置");
+                }
+            };
+            const searchInput = document.getElementById("searchInput");
+            searchInput.oninput = (e) => {
+                searchText = e.target.value.trim();
+                render();
+            };
+        }
+
+window.onload = function() {
+    initEvent();
+    render();
+    alert("系统校验完成，拼豆总色号固定为" + TOTAL_COLOR_COUNT + "个");
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
+    }
+};
+</script>
+</body>
+</html>
