@@ -1,14 +1,14 @@
 {
-  "name": "拼豆221色库存管理",
+  "name": "拼豆库存",
   "short_name": "拼豆库存",
   "start_url": "./拼豆库存V9.0-APP.html",
   "display": "standalone",
-  "background_color": "#FFF6F8",
-  "theme_color": "#FFB7C3",
-  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#3367d6",
+  "description": "221色拼豆库存管理工具",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "https://via.placeholder.com/192",
       "sizes": "192x192",
       "type": "image/png"
     }
